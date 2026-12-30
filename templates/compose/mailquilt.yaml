@@ -7,7 +7,7 @@
 
 services:
   mailquilt:
-    image: ghcr.io/mailquilt/mailquilt:${MAILQUILT_VERSION:-0.11.0}
+    image: ghcr.io/mailquilt/mailquilt:${MAILQUILT_VERSION:-latest}
     restart: unless-stopped
     environment:
       - SERVICE_URL_MAILQUILT_3000
