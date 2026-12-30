@@ -1,0 +1,71 @@
+# documentation: https://mailquilt.com/docs/self-hosting/coolify
+# slogan: Open-source email platform for newsletters, automations, and transactional email.
+# category: email
+# tags: email, newsletter, marketing, transactional, smtp, ses, self-hosted
+# logo: svgs/mailquilt.svg
+# port: 3000
+
+services:
+  mailquilt:
+    image: ghcr.io/mailquilt/mailquilt:${MAILQUILT_VERSION:-0.11.0}
+    restart: unless-stopped
+    environment:
+      - SERVICE_URL_MAILQUILT_3000
+      - APP_URL=${SERVICE_URL_MAILQUILT}
+      - AUTH_SECRET=${SERVICE_BASE64_64_AUTH}
+      - ENCRYPTION_KEYS=1:${SERVICE_REALBASE64_32_ENCRYPTION}
+      - DATABASE_URL=postgres://mailquilt:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/mailquilt
+      - CLIENT_IP_HEADER=${CLIENT_IP_HEADER:-}
+      - BLOCK_PRIVATE_NETWORKS=${BLOCK_PRIVATE_NETWORKS:-}
+      - DNS_SERVERS=${DNS_SERVERS:-}
+      - EVENT_RETENTION_MONTHS=${EVENT_RETENTION_MONTHS:-}
+      - DISABLE_UPDATE_CHECK=${DISABLE_UPDATE_CHECK:-}
+      - DISABLE_TELEMETRY=${DISABLE_TELEMETRY:-}
+      - S3_ENDPOINT=${S3_ENDPOINT:-}
+      - S3_BUCKET=${S3_BUCKET:-}
+      - S3_REGION=${S3_REGION:-}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+    volumes:
+      - storage:/var/lib/mailquilt/storage
+    stop_grace_period: 90s
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - work_mem=16MB
+    environment:
+      - POSTGRES_USER=mailquilt
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - POSTGRES_DB=mailquilt
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mailquilt", "-d", "mailquilt"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres:
+  storage:
