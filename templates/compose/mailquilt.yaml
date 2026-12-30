@@ -1,5 +1,5 @@
 # documentation: https://mailquilt.com/docs/self-hosting/coolify
-# slogan: Open-source email platform for newsletters, automations, and transactional email.
+# slogan: Open-source email platform for campaigns, automations, and transactional email with live DKIM/DMARC gates and your own provider.
 # category: email
 # tags: email, newsletter, marketing, transactional, smtp, ses, self-hosted
 # logo: svgs/mailquilt.svg
